@@ -1,8 +1,8 @@
 # Thor builder stage
-FROM golang:1.24 AS thor-builder
+FROM golang:1.25.4 AS thor-builder
 
 ARG THOR_REPO=https://github.com/vechain/thor.git
-ARG THOR_VERSION=v2.4.0
+ARG THOR_VERSION=v2.4.1
 
 WORKDIR /app
 
@@ -20,7 +20,7 @@ RUN git clone ${THOR_REPO} thor && \
     make all
 
 # Mesh builder stage
-FROM golang:1.24-bullseye AS mesh-builder
+FROM golang:1.25.4 AS mesh-builder
 
 # Set working directory
 WORKDIR /app
