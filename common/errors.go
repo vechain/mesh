@@ -53,6 +53,9 @@ const (
 
 	// Mode errors
 	ErrAPIDoesNotSupportOfflineMode = 33
+
+	// Common errors
+	ErrAPIDoesNotSupportForVeChain = 34
 )
 
 // Errors contains all the predefined Mesh errors for VeChain

@@ -38,26 +38,26 @@ func NewVIP180Contract(address string, client meshthor.VeChainClientInterface) (
 
 // Symbol returns the symbol of the token
 func (c *VIP180Contract) Symbol() (string, error) {
-	return c.callStringMethod("symbol")
+	return c.callStringMethod("symbol", "")
 }
 
 // Name returns the name of the token
 func (c *VIP180Contract) Name() (string, error) {
-	return c.callStringMethod("name")
+	return c.callStringMethod("name", "")
 }
 
 // Decimals returns the decimals of the token
 func (c *VIP180Contract) Decimals() (int32, error) {
-	return c.callInt32Method("decimals")
+	return c.callInt32Method("decimals", "")
 }
 
 // TotalSupply returns the total supply of the token
 func (c *VIP180Contract) TotalSupply() (*big.Int, error) {
-	return c.callBigIntMethod("totalSupply")
+	return c.callBigIntMethod("totalSupply", "")
 }
 
 // BalanceOf returns the balance of an account
-func (c *VIP180Contract) BalanceOf(owner string) (*big.Int, error) {
+func (c *VIP180Contract) BalanceOf(owner string, revision string) (*big.Int, error) {
 	method, exists := c.abi.MethodByName("balanceOf")
 	if !exists {
 		return nil, fmt.Errorf("method balanceOf not found")
@@ -74,7 +74,7 @@ func (c *VIP180Contract) BalanceOf(owner string) (*big.Int, error) {
 		return nil, fmt.Errorf("failed to encode balanceOf call: %w", err)
 	}
 
-	result, err := c.client.CallContract(c.address, fmt.Sprintf("0x%x", callData))
+	result, err := c.client.CallContract(c.address, nil, fmt.Sprintf("0x%x", callData), revision)
 	if err != nil {
 		return nil, fmt.Errorf("failed to call balanceOf: %w", err)
 	}
@@ -83,7 +83,7 @@ func (c *VIP180Contract) BalanceOf(owner string) (*big.Int, error) {
 }
 
 // callStringMethod calls a method that returns a string
-func (c *VIP180Contract) callStringMethod(methodName string) (string, error) {
+func (c *VIP180Contract) callStringMethod(methodName string, revision string) (string, error) {
 	method, exists := c.abi.MethodByName(methodName)
 	if !exists {
 		return "", fmt.Errorf("method %s not found", methodName)
@@ -94,7 +94,7 @@ func (c *VIP180Contract) callStringMethod(methodName string) (string, error) {
 		return "", fmt.Errorf("failed to encode %s call: %w", methodName, err)
 	}
 
-	result, err := c.client.CallContract(c.address, fmt.Sprintf("0x%x", callData))
+	result, err := c.client.CallContract(c.address, nil, fmt.Sprintf("0x%x", callData), revision)
 	if err != nil {
 		return "", fmt.Errorf("failed to call %s: %w", methodName, err)
 	}
@@ -103,7 +103,7 @@ func (c *VIP180Contract) callStringMethod(methodName string) (string, error) {
 }
 
 // callInt32Method calls a method that returns an int32
-func (c *VIP180Contract) callInt32Method(methodName string) (int32, error) {
+func (c *VIP180Contract) callInt32Method(methodName string, revision string) (int32, error) {
 	method, exists := c.abi.MethodByName(methodName)
 	if !exists {
 		return 0, fmt.Errorf("method %s not found", methodName)
@@ -114,7 +114,7 @@ func (c *VIP180Contract) callInt32Method(methodName string) (int32, error) {
 		return 0, fmt.Errorf("failed to encode %s call: %w", methodName, err)
 	}
 
-	result, err := c.client.CallContract(c.address, fmt.Sprintf("0x%x", callData))
+	result, err := c.client.CallContract(c.address, nil, fmt.Sprintf("0x%x", callData), revision)
 	if err != nil {
 		return 0, fmt.Errorf("failed to call %s: %w", methodName, err)
 	}
@@ -123,7 +123,7 @@ func (c *VIP180Contract) callInt32Method(methodName string) (int32, error) {
 }
 
 // callBigIntMethod calls a method that returns a big.Int
-func (c *VIP180Contract) callBigIntMethod(methodName string) (*big.Int, error) {
+func (c *VIP180Contract) callBigIntMethod(methodName string, revision string) (*big.Int, error) {
 	method, exists := c.abi.MethodByName(methodName)
 	if !exists {
 		return nil, fmt.Errorf("method %s not found", methodName)
@@ -134,7 +134,7 @@ func (c *VIP180Contract) callBigIntMethod(methodName string) (*big.Int, error) {
 		return nil, fmt.Errorf("failed to encode %s call: %w", methodName, err)
 	}
 
-	result, err := c.client.CallContract(c.address, fmt.Sprintf("0x%x", callData))
+	result, err := c.client.CallContract(c.address, nil, fmt.Sprintf("0x%x", callData), revision)
 	if err != nil {
 		return nil, fmt.Errorf("failed to call %s: %w", methodName, err)
 	}

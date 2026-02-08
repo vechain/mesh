@@ -19,15 +19,6 @@ import (
 // Test helper functions for clause parser tests
 var testStatus = meshcommon.OperationStatusSucceeded
 
-func createTestJSONClause(to *thor.Address, value *big.Int, data string) *api.JSONClause {
-	hexValue := math.HexOrDecimal256(*value)
-	return &api.JSONClause{
-		To:    to,
-		Value: hexValue,
-		Data:  data,
-	}
-}
-
 func createTestClause(to *thor.Address, value *big.Int, data string) *api.Clause {
 	hexValue := math.HexOrDecimal256(*value)
 	return &api.Clause{
@@ -91,7 +82,7 @@ func TestMeshTransactionEncoder_analyzeClauses(t *testing.T) {
 		{
 			name: "value transfer only",
 			clauseData: []ClauseData{
-				JSONClauseAdapter{Clause: createTestJSONClause(
+				ClauseAdapter{Clause: createTestClause(
 					createTestAddress(meshtests.TestAddress1),
 					big.NewInt(1000000000000000000),
 					"0x",
@@ -105,7 +96,7 @@ func TestMeshTransactionEncoder_analyzeClauses(t *testing.T) {
 		{
 			name: "contract interaction only",
 			clauseData: []ClauseData{
-				JSONClauseAdapter{Clause: createTestJSONClause(
+				ClauseAdapter{Clause: createTestClause(
 					createTestAddress(meshtests.TestAddress1),
 					big.NewInt(0),
 					"0x1234",
@@ -127,7 +118,7 @@ func TestMeshTransactionEncoder_analyzeClauses(t *testing.T) {
 		{
 			name: "all types",
 			clauseData: []ClauseData{
-				JSONClauseAdapter{Clause: createTestJSONClause(
+				ClauseAdapter{Clause: createTestClause(
 					createTestAddress(meshtests.TestAddress1),
 					big.NewInt(1000000000000000000),
 					"0x1234",
@@ -172,7 +163,7 @@ func TestMeshTransactionEncoder_isVIP180Transfer(t *testing.T) {
 	}{
 		{
 			name: "VIP180 transfer",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(0),
 				"0xa9059cbb00000000000000000000000016277a1ff38678291c41d1820957c78bb5da59ce0000000000000000000000000000000000000000000000000de0b6b3a7640000",
@@ -182,7 +173,7 @@ func TestMeshTransactionEncoder_isVIP180Transfer(t *testing.T) {
 		},
 		{
 			name: "non-VIP180 with value",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(1000000000000000000),
 				"0x1234",
@@ -192,7 +183,7 @@ func TestMeshTransactionEncoder_isVIP180Transfer(t *testing.T) {
 		},
 		{
 			name: "no data",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(0),
 				"0x",
@@ -202,7 +193,7 @@ func TestMeshTransactionEncoder_isVIP180Transfer(t *testing.T) {
 		},
 		{
 			name: "nil to address",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				nil,
 				big.NewInt(0),
 				"0xa9059cbb00000000000000000000000016277a1ff38678291c41d1820957c78bb5da59ce0000000000000000000000000000000000000000000000000de0b6b3a7640000",
@@ -233,7 +224,7 @@ func TestMeshTransactionEncoder_hasContractInteraction(t *testing.T) {
 	}{
 		{
 			name: "has data",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(0),
 				"0x1234",
@@ -242,7 +233,7 @@ func TestMeshTransactionEncoder_hasContractInteraction(t *testing.T) {
 		},
 		{
 			name: "has to address",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(0),
 				"0x",
@@ -251,7 +242,7 @@ func TestMeshTransactionEncoder_hasContractInteraction(t *testing.T) {
 		},
 		{
 			name: "no data and nil to",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				nil,
 				big.NewInt(0),
 				"",
@@ -260,7 +251,7 @@ func TestMeshTransactionEncoder_hasContractInteraction(t *testing.T) {
 		},
 		{
 			name: "zero to address",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress("0x0000000000000000000000000000000000000000"),
 				big.NewInt(0),
 				"",
@@ -361,7 +352,7 @@ func TestMeshTransactionEncoder_createContractInteractionOperation(t *testing.T)
 	}{
 		{
 			name: "with to address and data",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(0),
 				"0x1234",
@@ -373,7 +364,7 @@ func TestMeshTransactionEncoder_createContractInteractionOperation(t *testing.T)
 		},
 		{
 			name: "nil to address",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				nil,
 				big.NewInt(0),
 				"0x5678",
@@ -518,7 +509,7 @@ func TestMeshTransactionEncoder_parseVETTransfer(t *testing.T) {
 	}{
 		{
 			name: "transfer with recipient",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(1000000000000000000),
 				"0x",
@@ -533,7 +524,7 @@ func TestMeshTransactionEncoder_parseVETTransfer(t *testing.T) {
 		},
 		{
 			name: "transfer without recipient",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				nil,
 				big.NewInt(500000000000000000),
 				"0x",
@@ -590,7 +581,7 @@ func TestMeshTransactionEncoder_parseTransactionOperationsFromClauses(t *testing
 
 	tests := []struct {
 		name        string
-		clauses     []*api.JSONClause
+		clauses     api.Clauses
 		originAddr  string
 		gas         uint64
 		status      *string
@@ -598,7 +589,7 @@ func TestMeshTransactionEncoder_parseTransactionOperationsFromClauses(t *testing
 	}{
 		{
 			name:        "empty clauses",
-			clauses:     []*api.JSONClause{},
+			clauses:     api.Clauses{},
 			originAddr:  meshtests.FirstSoloAddress,
 			gas:         0,
 			status:      &testStatus,
@@ -606,8 +597,8 @@ func TestMeshTransactionEncoder_parseTransactionOperationsFromClauses(t *testing
 		},
 		{
 			name: "single VET transfer",
-			clauses: []*api.JSONClause{
-				createTestJSONClause(
+			clauses: api.Clauses{
+				createTestClause(
 					createTestAddress(meshtests.TestAddress1),
 					big.NewInt(1000000000000000000),
 					"0x",
@@ -620,8 +611,8 @@ func TestMeshTransactionEncoder_parseTransactionOperationsFromClauses(t *testing
 		},
 		{
 			name: "VET transfer with gas",
-			clauses: []*api.JSONClause{
-				createTestJSONClause(
+			clauses: api.Clauses{
+				createTestClause(
 					createTestAddress(meshtests.TestAddress1),
 					big.NewInt(1000000000000000000),
 					"0x",
@@ -636,7 +627,7 @@ func TestMeshTransactionEncoder_parseTransactionOperationsFromClauses(t *testing
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			operations, err := parser.ParseTransactionOperationsFromJSONClauses(tt.clauses, tt.originAddr, "", tt.gas, tt.status)
+			operations, err := parser.ParseTransactionOperationsFromJSONClauses(&tt.clauses, tt.originAddr, "", tt.gas, tt.status)
 			if err != nil {
 				t.Errorf("ParseTransactionOperationsFromJSONClauses() error = %v", err)
 			}
@@ -1327,7 +1318,7 @@ func TestClauseParser_ErrorHandlingInAnalyzeClauses(t *testing.T) {
 	t.Run("error in analyzeClauses stops processing", func(t *testing.T) {
 		// Mix valid and invalid clauses
 		clauseData := []ClauseData{
-			JSONClauseAdapter{Clause: createTestJSONClause(
+			ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(1000000000000000000),
 				"0x",
@@ -1352,7 +1343,7 @@ func TestClauseParser_ParseTransactionOperationsFromJSONClauses_ErrorHandling(t 
 	parser := NewClauseParser(mockClient, NewOperationsExtractor())
 
 	t.Run("empty clauses returns empty operations without error", func(t *testing.T) {
-		operations, err := parser.ParseTransactionOperationsFromJSONClauses([]*api.JSONClause{}, meshtests.FirstSoloAddress, "", 0, &testStatus)
+		operations, err := parser.ParseTransactionOperationsFromJSONClauses(&api.Clauses{}, meshtests.FirstSoloAddress, "", 0, &testStatus)
 
 		if err != nil {
 			t.Errorf("Expected no error for empty clauses, got: %v", err)
@@ -1393,7 +1384,7 @@ func TestClauseParser_GetClauseValue_DirectTest(t *testing.T) {
 	}{
 		{
 			name: "valid clause with positive value",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(1000000000000000000),
 				"0x",
@@ -1403,7 +1394,7 @@ func TestClauseParser_GetClauseValue_DirectTest(t *testing.T) {
 		},
 		{
 			name: "valid clause with zero value",
-			clause: JSONClauseAdapter{Clause: createTestJSONClause(
+			clause: ClauseAdapter{Clause: createTestClause(
 				createTestAddress(meshtests.TestAddress1),
 				big.NewInt(0),
 				"0x",

@@ -698,15 +698,16 @@ func TestBuildMeshTransactionFromAPI(t *testing.T) {
 			hash, _ := thor.ParseBytes32("0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef")
 			return hash
 		}(),
-		Clauses: []*api.JSONClause{
+		Clauses: api.Clauses{
 			{
 				To: func() *thor.Address {
 					addr, _ := thor.ParseAddress(meshtests.TestAddress1)
 					return &addr
 				}(),
-				Value: func() math.HexOrDecimal256 {
+				Value: func() *math.HexOrDecimal256 {
 					val, _ := new(big.Int).SetString("0xde0b6b3a7640000", 0)
-					return math.HexOrDecimal256(*val)
+					hexVal := math.HexOrDecimal256(*val)
+					return &hexVal
 				}(),
 				Data: "0x",
 			},

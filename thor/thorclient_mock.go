@@ -18,7 +18,8 @@ type MockThorClient struct {
 	sendTransactionFunc    func(tx *tx.Transaction) (*api.SendTxResult, error)
 	feesHistoryFunc        func(blockCount uint32, newestBlock string, rewardPercentiles []float64) (*api.FeesHistory, error)
 	peersFunc              func() ([]*api.PeerStats, error)
-	txPoolFunc             func(expanded bool, origin *thor.Address) (any, error)
+	poolTransactionIDsFunc func(origin *thor.Address) ([]*thor.Bytes32, error)
+	poolTransactionsFunc   func(origin *thor.Address) ([]*transactions.Transaction, error)
 	txPoolStatusFunc       func() (*api.Status, error)
 	inspectClausesFunc     func(batchCallData *api.BatchCallData, options ...thorclient.Option) ([]*api.CallResult, error)
 	transactionFunc        func(txHash *thor.Bytes32, opts ...thorclient.Option) (*transactions.Transaction, error)
@@ -72,9 +73,16 @@ func (m *MockThorClient) Peers() ([]*api.PeerStats, error) {
 	return nil, fmt.Errorf("mock not configured")
 }
 
-func (m *MockThorClient) TxPool(expanded bool, origin *thor.Address) (any, error) {
-	if m.txPoolFunc != nil {
-		return m.txPoolFunc(expanded, origin)
+func (m *MockThorClient) PoolTransactionIDs(origin *thor.Address) ([]*thor.Bytes32, error) {
+	if m.poolTransactionIDsFunc != nil {
+		return m.poolTransactionIDsFunc(origin)
+	}
+	return nil, fmt.Errorf("mock not configured")
+}
+
+func (m *MockThorClient) PoolTransactions(origin *thor.Address) ([]*transactions.Transaction, error) {
+	if m.poolTransactionsFunc != nil {
+		return m.poolTransactionsFunc(origin)
 	}
 	return nil, fmt.Errorf("mock not configured")
 }
@@ -132,8 +140,12 @@ func (m *MockThorClient) SetPeersFunc(f func() ([]*api.PeerStats, error)) {
 	m.peersFunc = f
 }
 
-func (m *MockThorClient) SetTxPoolFunc(f func(expanded bool, origin *thor.Address) (any, error)) {
-	m.txPoolFunc = f
+func (m *MockThorClient) SetPoolTransactionIDsFunc(f func(origin *thor.Address) ([]*thor.Bytes32, error)) {
+	m.poolTransactionIDsFunc = f
+}
+
+func (m *MockThorClient) SetPoolTransactionsFunc(f func(origin *thor.Address) ([]*transactions.Transaction, error)) {
+	m.poolTransactionsFunc = f
 }
 
 func (m *MockThorClient) SetTxPoolStatusFunc(f func() (*api.Status, error)) {

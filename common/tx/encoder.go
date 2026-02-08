@@ -129,7 +129,7 @@ func (e *MeshTransactionEncoder) ParseTransactionOperationsFromAPI(tx *api.JSONE
 		delegatorAddr = tx.Delegator.String()
 	}
 
-	return e.clauseParser.ParseTransactionOperationsFromJSONClauses(tx.Clauses, tx.Origin.String(), delegatorAddr, tx.Gas, &status)
+	return e.clauseParser.ParseTransactionOperationsFromJSONClauses(&tx.Clauses, tx.Origin.String(), delegatorAddr, tx.Gas, &status)
 }
 
 // ParseTransactionFromBytes parses a transaction from bytes and returns operations and signers

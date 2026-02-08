@@ -92,7 +92,7 @@ func TestVIP180Contract_BalanceOf(t *testing.T) {
 	// Test successful balance call - properly encoded uint256 (32 bytes)
 	mockClient.SetMockCallResult("0x0000000000000000000000000000000000000000000000000de0b6b3a7640000")
 
-	balance, err := contract.BalanceOf(meshtests.FirstSoloAddress)
+	balance, err := contract.BalanceOf(meshtests.FirstSoloAddress, "")
 	if err != nil {
 		t.Errorf("BalanceOf() error = %v, want nil", err)
 	}
@@ -110,7 +110,7 @@ func TestVIP180Contract_BalanceOf_Error(t *testing.T) {
 	// Test error case
 	mockClient.SetMockError(errors.New("contract call failed"))
 
-	_, err := contract.BalanceOf(meshtests.FirstSoloAddress)
+	_, err := contract.BalanceOf(meshtests.FirstSoloAddress, "")
 	if err == nil {
 		t.Errorf("BalanceOf() error = nil, want error")
 	}
@@ -185,7 +185,7 @@ func TestVIP180Contract_callStringMethod(t *testing.T) {
 		// Set up mock response for string method
 		mockClient.SetMockCallResult("0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045445535400000000000000000000000000000000000000000000000000000000")
 
-		result, err := contract.callStringMethod("symbol")
+		result, err := contract.callStringMethod("symbol", "")
 		if err != nil {
 			t.Errorf("callStringMethod() error = %v, want nil", err)
 		}
@@ -198,7 +198,7 @@ func TestVIP180Contract_callStringMethod(t *testing.T) {
 		// Set up mock error
 		mockClient.SetMockError(fmt.Errorf("contract call failed"))
 
-		_, err := contract.callStringMethod("symbol")
+		_, err := contract.callStringMethod("symbol", "")
 		if err == nil {
 			t.Errorf("callStringMethod() error = nil, want error")
 		}
@@ -213,7 +213,7 @@ func TestVIP180Contract_callInt32Method(t *testing.T) {
 		// Set up mock response for uint8 method
 		mockClient.SetMockCallResult("0x0000000000000000000000000000000000000000000000000000000000000012")
 
-		result, err := contract.callInt32Method("decimals")
+		result, err := contract.callInt32Method("decimals", "")
 		if err != nil {
 			t.Errorf("callInt32Method() error = %v, want nil", err)
 		}
@@ -226,7 +226,7 @@ func TestVIP180Contract_callInt32Method(t *testing.T) {
 		// Set up mock error
 		mockClient.SetMockError(fmt.Errorf("contract call failed"))
 
-		_, err := contract.callInt32Method("decimals")
+		_, err := contract.callInt32Method("decimals", "")
 		if err == nil {
 			t.Errorf("callInt32Method() error = nil, want error")
 		}
@@ -241,7 +241,7 @@ func TestVIP180Contract_callBigIntMethod(t *testing.T) {
 		// Set up mock response for uint256 method
 		mockClient.SetMockCallResult("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
 
-		result, err := contract.callBigIntMethod("totalSupply")
+		result, err := contract.callBigIntMethod("totalSupply", "")
 		if err != nil {
 			t.Errorf("callBigIntMethod() error = %v, want nil", err)
 		}
@@ -254,7 +254,7 @@ func TestVIP180Contract_callBigIntMethod(t *testing.T) {
 		// Set up mock error
 		mockClient.SetMockError(fmt.Errorf("contract call failed"))
 
-		_, err := contract.callBigIntMethod("totalSupply")
+		_, err := contract.callBigIntMethod("totalSupply", "")
 		if err == nil {
 			t.Errorf("callBigIntMethod() error = nil, want error")
 		}
@@ -306,7 +306,7 @@ func TestVIP180Contract_BalanceOf_InvalidAddress(t *testing.T) {
 	contract, _ := NewVIP180Contract("0x1234567890123456789012345678901234567890", mockClient)
 
 	// Test with invalid address
-	_, err := contract.BalanceOf("invalid-address")
+	_, err := contract.BalanceOf("invalid-address", "")
 	if err == nil {
 		t.Errorf("BalanceOf() with invalid address error = nil, want error")
 	}
@@ -358,7 +358,7 @@ func TestVIP180Contract_BalanceOf_InvalidDecodedResult(t *testing.T) {
 	// Test with valid hex but invalid ABI encoding
 	mockClient.SetMockCallResult("0x01")
 
-	_, err := contract.BalanceOf(meshtests.FirstSoloAddress)
+	_, err := contract.BalanceOf(meshtests.FirstSoloAddress, "")
 	if err == nil {
 		t.Errorf("BalanceOf() with invalid ABI encoding error = nil, want error")
 	}

@@ -91,11 +91,14 @@ func (a *AccountService) AccountCoins(
 	req *types.AccountCoinsRequest,
 ) (*types.AccountCoinsResponse, *types.Error) {
 	// VeChain uses an account-based model, not UTXO, so AccountCoins is not applicable
-	return nil, &types.Error{
-		Code:      500,
-		Message:   "AccountCoins is not supported for VeChain (account-based blockchain)",
-		Retriable: false,
-	}
+	return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrAPIDoesNotSupportForVeChain, map[string]any{})
+}
+
+func (a *AccountService) AllAccountBalances(
+	ctx context.Context,
+	req *types.AllAccountBalancesRequest,
+) (*types.AllAccountBalancesResponse, *types.Error) {
+	return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrAPIDoesNotSupportForVeChain, map[string]any{})
 }
 
 // validateCurrencies validates the currencies array format
@@ -158,7 +161,7 @@ func (a *AccountService) getBalanceForCurrency(address string, currency *types.C
 				}, nil
 			}
 
-			balance, err := contract.BalanceOf(address)
+			balance, err := contract.BalanceOf(address, revision)
 			if err != nil {
 				return nil, err
 			}

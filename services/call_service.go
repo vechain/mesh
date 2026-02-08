@@ -12,7 +12,6 @@ import (
 	meshthor "github.com/vechain/mesh/thor"
 	"github.com/vechain/thor/v2/api"
 	"github.com/vechain/thor/v2/thor"
-	"github.com/vechain/thor/v2/thorclient"
 )
 
 // CallService handles the /call endpoint for network-specific procedure calls
@@ -63,7 +62,7 @@ func (c *CallService) Call(
 	}
 
 	// Call InspectClauses with revision
-	results, err := c.vechainClient.InspectClauses(batchCallData, thorclient.Option(thorclient.Revision(revision)))
+	results, err := c.vechainClient.InspectClauses(batchCallData, revision)
 	if err != nil {
 		return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInternalServerError, map[string]any{
 			"error": fmt.Sprintf("failed to inspect clauses: %v", err),

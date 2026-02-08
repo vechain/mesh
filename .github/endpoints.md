@@ -8,6 +8,7 @@ This table shows the endpoint coverage of the Mesh API implementation for VeChai
 |--------|--------------------|--------------|---------------------------|---------|
 | POST   | /account/balance   | ✅ Yes       | Get account balance       | online  |
 | POST   | /account/coins     | ❌ No        | Get account coins         | -       |
+| POST   | /account/all-balances     | ❌ No        | Get account all balances         | -       |
 
 ## Block
 
@@ -33,7 +34,9 @@ This table shows the endpoint coverage of the Mesh API implementation for VeChai
 | POST   | /construction/parse        | ✅ Yes       | Parse transaction                                 | online & offline |
 | POST   | /construction/payloads     | ✅ Yes       | Generate unsigned transaction and signing payloads | online & offline |
 | POST   | /construction/preprocess   | ✅ Yes       | Create request for metadata                       | online & offline |
+| POST   | /construction/preprocess_operations       | ✅ No       |                       | -           |
 | POST   | /construction/submit       | ✅ Yes       | Submit signed transaction                         | online           |
+
 
 ## Events
 

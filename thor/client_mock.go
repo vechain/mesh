@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"github.com/ethereum/go-ethereum/common/math"
+	ethmath "github.com/ethereum/go-ethereum/common/math"
 	meshtests "github.com/vechain/mesh/tests"
 	"github.com/vechain/thor/v2/api"
 	"github.com/vechain/thor/v2/api/transactions"
 	"github.com/vechain/thor/v2/thor"
-	"github.com/vechain/thor/v2/thorclient"
 	"github.com/vechain/thor/v2/tx"
 )
 
@@ -93,15 +93,16 @@ func NewMockVeChainClient() *MockVeChainClient {
 					Nonce: func() math.HexOrDecimal64 {
 						return math.HexOrDecimal64(1)
 					}(),
-					Clauses: []*api.JSONClause{
+					Clauses: api.Clauses{
 						{
 							To: func() *thor.Address {
 								addr, _ := thor.ParseAddress(meshtests.TestAddress1)
 								return &addr
 							}(),
-							Value: func() math.HexOrDecimal256 {
+							Value: func() *math.HexOrDecimal256 {
 								val, _ := new(big.Int).SetString("1000000000000000000", 10) // 1 VET
-								return math.HexOrDecimal256(*val)
+								hexVal := math.HexOrDecimal256(*val)
+								return &hexVal
 							}(),
 							Data: "0x",
 						},
@@ -158,15 +159,16 @@ func NewMockVeChainClient() *MockVeChainClient {
 					Nonce: func() math.HexOrDecimal64 {
 						return math.HexOrDecimal64(1)
 					}(),
-					Clauses: []*api.JSONClause{
+					Clauses: api.Clauses{
 						{
 							To: func() *thor.Address {
 								addr, _ := thor.ParseAddress(meshtests.TestAddress1)
 								return &addr
 							}(),
-							Value: func() math.HexOrDecimal256 {
+							Value: func() *math.HexOrDecimal256 {
 								val, _ := new(big.Int).SetString("1000000000000000000", 10) // 1 VET
-								return math.HexOrDecimal256(*val)
+								hexVal := math.HexOrDecimal256(*val)
+								return &hexVal
 							}(),
 							Data: "0x",
 						},
@@ -360,7 +362,7 @@ func (m *MockVeChainClient) GetMempoolStatus() (*api.Status, error) {
 	return m.MockMempoolStatus, nil
 }
 
-func (m *MockVeChainClient) CallContract(contractAddress, callData string) (string, error) {
+func (m *MockVeChainClient) CallContract(contractAddress string, value *ethmath.HexOrDecimal256, callData string, revision string) (string, error) {
 	if m.MockError != nil {
 		return "", m.MockError
 	}
@@ -453,7 +455,7 @@ func (m *MockVeChainClient) SetReceipt(receipt *api.Receipt) {
 }
 
 // InspectClauses simulates inspecting clauses
-func (m *MockVeChainClient) InspectClauses(batchCallData *api.BatchCallData, options ...thorclient.Option) ([]*api.CallResult, error) {
+func (m *MockVeChainClient) InspectClauses(batchCallData *api.BatchCallData, revision string) ([]*api.CallResult, error) {
 	if m.MockError != nil {
 		return nil, m.MockError
 	}
@@ -484,5 +486,5 @@ func (m *MockVeChainClient) SetInspectClausesResult(results []*api.CallResult) {
 // InspectClausesWithRevision simulates inspecting clauses with a specific revision
 func (m *MockVeChainClient) InspectClausesWithRevision(batchCallData *api.BatchCallData, revision string) ([]*api.CallResult, error) {
 	// For mock purposes, we ignore the revision and return the same results
-	return m.InspectClauses(batchCallData)
+	return m.InspectClauses(batchCallData, revision)
 }

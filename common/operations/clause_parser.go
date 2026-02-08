@@ -32,15 +32,6 @@ type ClauseData interface {
 	GetData() string
 }
 
-// JSONClauseAdapter adapts api.JSONClause to ClauseData interface
-type JSONClauseAdapter struct {
-	Clause *api.JSONClause
-}
-
-func (j JSONClauseAdapter) GetValue() ClauseValue { return &j.Clause.Value }
-func (j JSONClauseAdapter) GetTo() *thor.Address  { return j.Clause.To }
-func (j JSONClauseAdapter) GetData() string       { return j.Clause.Data }
-
 // ClauseAdapter adapts api.Clause to ClauseData interface
 type ClauseAdapter struct {
 	Clause *api.Clause
@@ -256,10 +247,10 @@ func (e *ClauseParser) createEnergyTransferOperation(operationIndex int, originA
 }
 
 // ParseTransactionOperationsFromJSONClauses is a helper function that parses operations from clauses
-func (e *ClauseParser) ParseTransactionOperationsFromJSONClauses(clauses []*api.JSONClause, originAddr string, delegatorAddr string, gas uint64, status *string) ([]*types.Operation, error) {
-	clauseData := make([]ClauseData, len(clauses))
-	for i, clause := range clauses {
-		clauseData[i] = JSONClauseAdapter{Clause: clause}
+func (e *ClauseParser) ParseTransactionOperationsFromJSONClauses(clauses *api.Clauses, originAddr string, delegatorAddr string, gas uint64, status *string) ([]*types.Operation, error) {
+	clauseData := make([]ClauseData, len(*clauses))
+	for i, clause := range *clauses {
+		clauseData[i] = ClauseAdapter{Clause: clause}
 	}
 	return e.ParseTransactionOperationsFromClauseData(clauseData, originAddr, delegatorAddr, gas, status)
 }

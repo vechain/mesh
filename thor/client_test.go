@@ -225,7 +225,7 @@ func TestMockVeChainClient_GetMempoolStatus(t *testing.T) {
 func TestMockVeChainClient_CallContract(t *testing.T) {
 	mockClient := NewMockVeChainClient()
 
-	result, err := mockClient.CallContract("0x1234567890123456789012345678901234567890", "0x1234")
+	result, err := mockClient.CallContract("0x1234567890123456789012345678901234567890", nil, "0x1234", "")
 	if err != nil {
 		t.Errorf("CallContract() error = %v, want nil", err)
 	}
@@ -324,7 +324,7 @@ func TestMockVeChainClient_SetMockCallResult(t *testing.T) {
 	mockClient.SetMockCallResult("0x1234567890abcdef")
 
 	// Test that call result is returned
-	result, err := mockClient.CallContract("0x1234567890123456789012345678901234567890", "0x1234")
+	result, err := mockClient.CallContract("0x1234567890123456789012345678901234567890", nil, "0x1234", "")
 	if err != nil {
 		t.Errorf("CallContract() error = %v, want nil", err)
 	}
@@ -342,7 +342,7 @@ func TestMockVeChainClient_SetMockCallResults(t *testing.T) {
 
 	// Test that results are returned sequentially
 	for i, expected := range results {
-		result, err := mockClient.CallContract("0x1234567890123456789012345678901234567890", "0x1234")
+		result, err := mockClient.CallContract("0x1234567890123456789012345678901234567890", nil, "0x1234", "")
 		if err != nil {
 			t.Errorf("CallContract() [%d] error = %v, want nil", i, err)
 		}
@@ -605,7 +605,7 @@ func TestVeChainClient_GetPeers_Error(t *testing.T) {
 
 func TestVeChainClient_GetMempoolTransactions_Error(t *testing.T) {
 	mockThorClient := NewMockThorClient()
-	mockThorClient.SetTxPoolFunc(func(expanded bool, origin *thor.Address) (any, error) {
+	mockThorClient.SetPoolTransactionIDsFunc(func(origin *thor.Address) ([]*thor.Bytes32, error) {
 		return nil, fmt.Errorf("txpool error")
 	})
 	client := NewVeChainClientWithMock(mockThorClient)
@@ -616,26 +616,9 @@ func TestVeChainClient_GetMempoolTransactions_Error(t *testing.T) {
 	}
 }
 
-func TestVeChainClient_GetMempoolTransactions_WrongType(t *testing.T) {
-	mockThorClient := NewMockThorClient()
-	mockThorClient.SetTxPoolFunc(func(expanded bool, origin *thor.Address) (any, error) {
-		// Return wrong type
-		return "wrong type", nil
-	})
-	client := NewVeChainClientWithMock(mockThorClient)
-
-	result, err := client.GetMempoolTransactions(nil)
-	if err != nil {
-		t.Errorf("GetMempoolTransactions() error = %v, want nil", err)
-	}
-	if len(result) != 0 {
-		t.Error("GetMempoolTransactions() should return empty array for wrong type")
-	}
-}
-
 func TestVeChainClient_GetMempoolTransaction_Error(t *testing.T) {
 	mockThorClient := NewMockThorClient()
-	mockThorClient.SetTxPoolFunc(func(expanded bool, origin *thor.Address) (any, error) {
+	mockThorClient.SetPoolTransactionsFunc(func(origin *thor.Address) ([]*transactions.Transaction, error) {
 		return nil, fmt.Errorf("txpool error")
 	})
 	client := NewVeChainClientWithMock(mockThorClient)
@@ -647,25 +630,11 @@ func TestVeChainClient_GetMempoolTransaction_Error(t *testing.T) {
 	}
 }
 
-func TestVeChainClient_GetMempoolTransaction_WrongType(t *testing.T) {
-	mockThorClient := NewMockThorClient()
-	mockThorClient.SetTxPoolFunc(func(expanded bool, origin *thor.Address) (any, error) {
-		return "wrong type", nil
-	})
-	client := NewVeChainClientWithMock(mockThorClient)
-
-	txID := thor.MustParseBytes32("0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef")
-	_, err := client.GetMempoolTransaction(&txID)
-	if err == nil {
-		t.Error("GetMempoolTransaction() should return error for wrong type")
-	}
-}
-
 func TestVeChainClient_GetMempoolTransaction_NotFound(t *testing.T) {
 	mockThorClient := NewMockThorClient()
-	mockThorClient.SetTxPoolFunc(func(expanded bool, origin *thor.Address) (any, error) {
+	mockThorClient.SetPoolTransactionsFunc(func(origin *thor.Address) ([]*transactions.Transaction, error) {
 		// Return empty transaction list
-		return []transactions.Transaction{}, nil
+		return []*transactions.Transaction{}, nil
 	})
 	client := NewVeChainClientWithMock(mockThorClient)
 
@@ -680,7 +649,7 @@ func TestVeChainClient_CallContract_InvalidAddress(t *testing.T) {
 	mockThorClient := NewMockThorClient()
 	client := NewVeChainClientWithMock(mockThorClient)
 
-	_, err := client.CallContract("invalid-address", "0x1234")
+	_, err := client.CallContract("invalid-address", nil, "0x1234", "")
 	if err == nil {
 		t.Error("CallContract() should return error for invalid address")
 	}
@@ -693,7 +662,7 @@ func TestVeChainClient_CallContract_InspectClausesError(t *testing.T) {
 	})
 	client := NewVeChainClientWithMock(mockThorClient)
 
-	_, err := client.CallContract(meshtests.FirstSoloAddress, "0x1234")
+	_, err := client.CallContract(meshtests.FirstSoloAddress, nil, "0x1234", "")
 	if err == nil {
 		t.Error("CallContract() should return error when InspectClauses fails")
 	}
@@ -706,7 +675,7 @@ func TestVeChainClient_CallContract_NoResults(t *testing.T) {
 	})
 	client := NewVeChainClientWithMock(mockThorClient)
 
-	_, err := client.CallContract(meshtests.FirstSoloAddress, "0x1234")
+	_, err := client.CallContract(meshtests.FirstSoloAddress, nil, "0x1234", "")
 	if err == nil {
 		t.Error("CallContract() should return error when no results returned")
 	}
@@ -774,7 +743,7 @@ func TestVeChainClient_InspectClauses_Error(t *testing.T) {
 		},
 	}
 
-	_, err := client.InspectClauses(batchCallData)
+	_, err := client.InspectClauses(batchCallData, "")
 	if err == nil {
 		t.Error("InspectClauses() should return error when client fails")
 	}
@@ -804,7 +773,7 @@ func TestVeChainClient_InspectClauses_Success(t *testing.T) {
 		},
 	}
 
-	results, err := client.InspectClauses(batchCallData)
+	results, err := client.InspectClauses(batchCallData, "")
 	if err != nil {
 		t.Errorf("InspectClauses() error = %v, want nil", err)
 	}

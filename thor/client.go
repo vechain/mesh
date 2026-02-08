@@ -6,6 +6,7 @@ import (
 	"math/big"
 	"time"
 
+	ethmath "github.com/ethereum/go-ethereum/common/math"
 	"github.com/vechain/thor/v2/api"
 	"github.com/vechain/thor/v2/api/transactions"
 	"github.com/vechain/thor/v2/thor"
@@ -90,12 +91,6 @@ func (c *VeChainClient) SubmitTransaction(vechainTx *tx.Transaction) (string, er
 	return result.ID.String(), nil
 }
 
-// DynamicGasPrice represents the dynamic gas price information
-type DynamicGasPrice struct {
-	BaseFee *big.Int
-	Reward  *big.Int
-}
-
 // GetDynamicGasPrice gets the current dynamic gas price from the network
 func (c *VeChainClient) GetDynamicGasPrice() (*DynamicGasPrice, error) {
 	feesHistory, err := c.client.FeesHistory(1, "best", []float64{50})
@@ -177,55 +172,31 @@ func (c *VeChainClient) GetPeers() ([]Peer, error) {
 	return result, nil
 }
 
-// Peer represents a connected peer
-type Peer struct {
-	PeerID      string
-	BestBlockID string
-}
-
-// getTransactions call the endpoint node/txpool
-func (c *VeChainClient) getTransactions(origin *thor.Address, expanded bool) (any, error) {
-	return c.client.TxPool(expanded, origin)
-}
-
 // GetMempoolTransactions returns all pending transactions in the mempool
 func (c *VeChainClient) GetMempoolTransactions(origin *thor.Address) ([]*thor.Bytes32, error) {
 	// Get transaction pool with expanded=false to get only transaction IDs
-	txPool, err := c.getTransactions(origin, false)
+	txPool, err := c.client.PoolTransactionIDs(origin)
 	if err != nil {
 		return nil, err
 	}
 
-	if txIDs, ok := txPool.([]thor.Bytes32); ok {
-		var result []*thor.Bytes32
-		for _, txID := range txIDs {
-			result = append(result, &txID)
-		}
-		return result, nil
+	var result []*thor.Bytes32
+	for _, txID := range txPool {
+		result = append(result, txID)
 	}
-
-	return []*thor.Bytes32{}, nil
+	return result, nil
 }
 
 // GetMempoolTransaction returns a specific transaction from the mempool
 func (c *VeChainClient) GetMempoolTransaction(txID *thor.Bytes32) (*transactions.Transaction, error) {
 	// Get all expanded transactions from mempool (no origin filter)
-	txPool, err := c.getTransactions(nil, true)
+	txPool, err := c.client.PoolTransactions(nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get mempool transactions: %w", err)
 	}
 
-	var txs []*transactions.Transaction
-	if txList, ok := txPool.([]transactions.Transaction); ok {
-		for i := range txList {
-			txs = append(txs, &txList[i])
-		}
-	} else {
-		return nil, fmt.Errorf("unexpected response type from TxPool: %T", txPool)
-	}
-
 	// Find the transaction with the matching ID
-	for _, tx := range txs {
+	for _, tx := range txPool {
 		if tx.ID == *txID {
 			return tx, nil
 		}
@@ -240,7 +211,7 @@ func (c *VeChainClient) GetMempoolStatus() (*api.Status, error) {
 }
 
 // CallContract makes a contract call and returns the result
-func (c *VeChainClient) CallContract(contractAddress, callData string) (string, error) {
+func (c *VeChainClient) CallContract(contractAddress string, value *ethmath.HexOrDecimal256, callData string, revision string) (string, error) {
 	// Parse contract address
 	contractAddr, err := thor.ParseAddress(contractAddress)
 	if err != nil {
@@ -251,14 +222,19 @@ func (c *VeChainClient) CallContract(contractAddress, callData string) (string, 
 	batchCallData := &api.BatchCallData{
 		Clauses: []*api.Clause{
 			{
-				To:   &contractAddr,
-				Data: callData,
+				To:    &contractAddr,
+				Data:  callData,
+				Value: value,
 			},
 		},
 	}
 
 	// Make the call using InspectClauses
-	results, err := c.client.InspectClauses(batchCallData)
+	opts := []thorclient.Option{}
+	if revision != "" {
+		opts = append(opts, thorclient.Revision(revision))
+	}
+	results, err := c.client.InspectClauses(batchCallData, opts...)
 	if err != nil {
 		return "", fmt.Errorf("failed to call contract: %w", err)
 	}
@@ -300,8 +276,12 @@ func (c *VeChainClient) GetTransactionReceipt(txID string) (*api.Receipt, error)
 }
 
 // InspectClauses simulates execution of clauses without submitting a transaction
-func (c *VeChainClient) InspectClauses(batchCallData *api.BatchCallData, options ...thorclient.Option) ([]*api.CallResult, error) {
-	results, err := c.client.InspectClauses(batchCallData, options...)
+func (c *VeChainClient) InspectClauses(batchCallData *api.BatchCallData, revision string) ([]*api.CallResult, error) {
+	opts := []thorclient.Option{}
+	if revision != "" {
+		opts = append(opts, thorclient.Revision(revision))
+	}
+	results, err := c.client.InspectClauses(batchCallData, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to inspect clauses: %w", err)
 	}

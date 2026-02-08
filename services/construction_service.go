@@ -149,6 +149,13 @@ func (c *ConstructionService) ConstructionPreprocess(
 	return response, nil
 }
 
+func (c *ConstructionService) ConstructionPreprocessOperations(
+	ctx context.Context,
+	req *types.ConstructionPreprocessOperationsRequest,
+) (*types.ConstructionPreprocessOperationsResponse, *types.Error) {
+	return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrAPIDoesNotSupportForVeChain, map[string]any{})
+}
+
 // ConstructionMetadata gets metadata for construction
 func (c *ConstructionService) ConstructionMetadata(
 	ctx context.Context,
