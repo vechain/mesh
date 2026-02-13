@@ -9,8 +9,7 @@ import (
 )
 
 func TestGenerateNonce(t *testing.T) {
-	handler := NewBytesHandler()
-	nonce, err := handler.GenerateNonce()
+	nonce, err := GenerateNonce()
 	if err != nil {
 		t.Errorf("GenerateNonce() unexpected error: %v", err)
 	}
@@ -20,7 +19,7 @@ func TestGenerateNonce(t *testing.T) {
 	}
 
 	// Test that nonces are different
-	nonce2, err := handler.GenerateNonce()
+	nonce2, err := GenerateNonce()
 	if err != nil {
 		t.Errorf("GenerateNonce() unexpected error: %v", err)
 	}
@@ -30,14 +29,13 @@ func TestGenerateNonce(t *testing.T) {
 }
 
 func TestComputeAddress(t *testing.T) {
-	handler := NewBytesHandler()
 	// Test with valid public key
 	publicKey := &types.PublicKey{
 		Bytes:     []byte{0x02, 0xd9, 0x92, 0xbd, 0x20, 0x3d, 0x2b, 0xf8, 0x88, 0x38, 0x90, 0x89, 0xdb, 0x13, 0xd2, 0xd0, 0x80, 0x7c, 0x16, 0x97, 0x09, 0x1d, 0xe3, 0x77, 0x99, 0x8e, 0xfe, 0x6c, 0xf6, 0x0d, 0x66, 0xfb, 0xb3},
 		CurveType: meshtests.SECP256k1,
 	}
 
-	address, err := handler.ComputeAddress(publicKey)
+	address, err := ComputeAddress(publicKey)
 	if err != nil {
 		t.Errorf("ComputeAddress() unexpected error: %v", err)
 	}
@@ -52,7 +50,7 @@ func TestComputeAddress(t *testing.T) {
 		CurveType: meshtests.SECP256k1,
 	}
 
-	_, err = handler.ComputeAddress(invalidPublicKey)
+	_, err = ComputeAddress(invalidPublicKey)
 	if err == nil {
 		t.Error("Expected error for invalid public key")
 	}
@@ -70,9 +68,8 @@ func TestDecodeHexStringWithPrefix(t *testing.T) {
 		{"", []byte{}, false}, // Empty string is valid hex (returns empty byte slice)
 	}
 
-	handler := NewBytesHandler()
 	for _, tt := range tests {
-		result, err := handler.DecodeHexStringWithPrefix(tt.input)
+		result, err := DecodeHexStringWithPrefix(tt.input)
 		if tt.hasError {
 			if err == nil {
 				t.Errorf("DecodeHexStringWithPrefix(%s) expected error, got nil", tt.input)

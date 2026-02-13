@@ -10,8 +10,8 @@ import (
 	"github.com/coinbase/rosetta-sdk-go/types"
 	"github.com/ethereum/go-ethereum/common"
 	meshcommon "github.com/vechain/mesh/common"
+	meshvip180 "github.com/vechain/mesh/common/contracts/vip180"
 	meshcrypto "github.com/vechain/mesh/common/crypto"
-	meshvip180 "github.com/vechain/mesh/common/vip180"
 	meshthor "github.com/vechain/mesh/thor"
 	thorTx "github.com/vechain/thor/v2/tx"
 )

@@ -7,7 +7,7 @@ import (
 
 	"github.com/coinbase/rosetta-sdk-go/types"
 	meshcommon "github.com/vechain/mesh/common"
-	"github.com/vechain/mesh/common/vip180/contracts"
+	"github.com/vechain/mesh/common/contracts"
 	meshtests "github.com/vechain/mesh/tests"
 	"github.com/vechain/thor/v2/abi"
 )

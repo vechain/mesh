@@ -9,8 +9,8 @@ import (
 	"github.com/coinbase/rosetta-sdk-go/types"
 	"github.com/ethereum/go-ethereum/common/math"
 	meshcommon "github.com/vechain/mesh/common"
+	"github.com/vechain/mesh/common/contracts/vip180"
 	meshcrypto "github.com/vechain/mesh/common/crypto"
-	"github.com/vechain/mesh/common/vip180"
 	"github.com/vechain/thor/v2/api"
 	"github.com/vechain/thor/v2/api/transactions"
 	"github.com/vechain/thor/v2/thor"
@@ -19,13 +19,11 @@ import (
 
 type TransactionBuilder struct {
 	vip180Encoder *vip180.VIP180Encoder
-	bytesHandler  *meshcrypto.BytesHandler
 }
 
 func NewTransactionBuilder() *TransactionBuilder {
 	return &TransactionBuilder{
 		vip180Encoder: vip180.NewVIP180Encoder(),
-		bytesHandler:  meshcrypto.NewBytesHandler(),
 	}
 }
 
@@ -135,7 +133,7 @@ func (b *TransactionBuilder) BuildTransactionFromRequest(request types.Construct
 	// Set common fields
 	builder.ChainTag(chainTag)
 
-	blockRefBytes, err := b.bytesHandler.DecodeHexStringWithPrefix(blockRef)
+	blockRefBytes, err := meshcrypto.DecodeHexStringWithPrefix(blockRef)
 	if err != nil {
 		return nil, fmt.Errorf("invalid blockRef: %w", err)
 	}
@@ -248,7 +246,7 @@ func (b *TransactionBuilder) addClausesToBuilder(builder *thorTx.Builder, operat
 						}
 
 						// Convert hex string to bytes
-						transferData, err := b.bytesHandler.DecodeHexStringWithPrefix(transferDataHex)
+						transferData, err := meshcrypto.DecodeHexStringWithPrefix(transferDataHex)
 						if err != nil {
 							return fmt.Errorf("failed to decode transfer data: %w", err)
 						}

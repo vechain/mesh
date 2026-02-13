@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/vechain/mesh/common/contracts"
 	meshcrypto "github.com/vechain/mesh/common/crypto"
-	"github.com/vechain/mesh/common/vip180/contracts"
 	"github.com/vechain/thor/v2/abi"
 )
 
@@ -19,8 +19,7 @@ type vip180TransferData struct {
 }
 
 type VIP180Encoder struct {
-	abi          *abi.ABI
-	bytesHandler *meshcrypto.BytesHandler
+	abi *abi.ABI
 }
 
 func NewVIP180Encoder() *VIP180Encoder {
@@ -31,14 +30,13 @@ func NewVIP180Encoder() *VIP180Encoder {
 		panic(fmt.Errorf("failed to create ABI: %w", err))
 	}
 	return &VIP180Encoder{
-		abi:          contractABI,
-		bytesHandler: meshcrypto.NewBytesHandler(),
+		abi: contractABI,
 	}
 }
 
 // DecodeVIP180TransferCallData decodes VIP180 transfer function call data using ABI
 func (e *VIP180Encoder) DecodeVIP180TransferCallData(data string) (*vip180TransferData, error) {
-	dataBytes, err := e.bytesHandler.DecodeHexStringWithPrefix(data)
+	dataBytes, err := meshcrypto.DecodeHexStringWithPrefix(data)
 	if err != nil {
 		return nil, fmt.Errorf("invalid hex data: %w", err)
 	}
@@ -68,7 +66,7 @@ func (e *VIP180Encoder) IsVIP180TransferCallData(data string) bool {
 		return false
 	}
 
-	dataBytes, err := e.bytesHandler.DecodeHexStringWithPrefix(data)
+	dataBytes, err := meshcrypto.DecodeHexStringWithPrefix(data)
 	if err != nil {
 		return false
 	}

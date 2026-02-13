@@ -9,6 +9,7 @@ import (
 
 	"github.com/coinbase/rosetta-sdk-go/types"
 	meshcommon "github.com/vechain/mesh/common"
+	meshcrypto "github.com/vechain/mesh/common/crypto"
 	meshtx "github.com/vechain/mesh/common/tx"
 	meshconfig "github.com/vechain/mesh/config"
 	meshtests "github.com/vechain/mesh/tests"
@@ -1464,7 +1465,7 @@ func TestConstructionService_createDelegatorPayload_ValidRequest(t *testing.T) {
 	}
 
 	// Verify that the delegator address is different from origin address
-	originAddress, _ := service.bytesHandler.ComputeAddress(publicKeys[0])
+	originAddress, _ := meshcrypto.ComputeAddress(publicKeys[0])
 	if payload.AccountIdentifier.Address == originAddress {
 		t.Error("createDelegatorPayload() delegator address should be different from origin address")
 	}

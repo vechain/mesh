@@ -10,10 +10,10 @@ import (
 
 	"github.com/coinbase/rosetta-sdk-go/types"
 	meshcommon "github.com/vechain/mesh/common"
+	"github.com/vechain/mesh/common/contracts/vip180"
 	meshcrypto "github.com/vechain/mesh/common/crypto"
 	meshoperations "github.com/vechain/mesh/common/operations"
 	meshtx "github.com/vechain/mesh/common/tx"
-	"github.com/vechain/mesh/common/vip180"
 	"github.com/vechain/mesh/config"
 	meshthor "github.com/vechain/mesh/thor"
 	"github.com/vechain/thor/v2/thor"
@@ -26,7 +26,6 @@ type ConstructionService struct {
 	encoder             *meshtx.MeshTransactionEncoder
 	builder             *meshtx.TransactionBuilder
 	config              *config.Config
-	bytesHandler        *meshcrypto.BytesHandler
 	operationsExtractor *meshoperations.OperationsExtractor
 	vip180Encoder       *vip180.VIP180Encoder
 	clauseParser        *meshoperations.ClauseParser
@@ -40,7 +39,6 @@ func NewConstructionService(vechainClient meshthor.VeChainClientInterface, confi
 		encoder:             meshtx.NewMeshTransactionEncoder(vechainClient),
 		builder:             meshtx.NewTransactionBuilder(),
 		config:              config,
-		bytesHandler:        meshcrypto.NewBytesHandler(),
 		operationsExtractor: operationsExtractor,
 		vip180Encoder:       vip180.NewVIP180Encoder(),
 		clauseParser:        meshoperations.NewClauseParser(vechainClient, operationsExtractor),
@@ -58,7 +56,7 @@ func (c *ConstructionService) ConstructionDerive(
 	}
 
 	// Derive address from public key
-	address, err := c.bytesHandler.ComputeAddress(req.PublicKey)
+	address, err := meshcrypto.ComputeAddress(req.PublicKey)
 	if err != nil {
 		return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInvalidPublicKeyFormat, map[string]any{
 			"error": err.Error(),
@@ -179,7 +177,7 @@ func (c *ConstructionService) ConstructionMetadata(
 		})
 	}
 	blockRef := bestBlock.ID[:8]
-	nonce, err := c.bytesHandler.GenerateNonce()
+	nonce, err := meshcrypto.GenerateNonce()
 	if err != nil {
 		return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrGettingBlockchainMetadata, map[string]any{
 			"error": err.Error(),
@@ -234,7 +232,7 @@ func (c *ConstructionService) ConstructionPayloads(
 	}
 
 	// Validate origin address matches first public key
-	originAddress, err := c.bytesHandler.ComputeAddress(req.PublicKeys[0])
+	originAddress, err := meshcrypto.ComputeAddress(req.PublicKeys[0])
 	if err != nil {
 		return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInvalidPublicKeyFormat, map[string]any{
 			"error": err.Error(),
@@ -249,7 +247,7 @@ func (c *ConstructionService) ConstructionPayloads(
 
 	// Validate delegator address if present
 	if hasFeeDelegation {
-		delegatorAddress, err := c.bytesHandler.ComputeAddress(req.PublicKeys[1])
+		delegatorAddress, err := meshcrypto.ComputeAddress(req.PublicKeys[1])
 		if err != nil {
 			return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInvalidPublicKeyFormat, map[string]any{
 				"error": err.Error(),
@@ -280,13 +278,13 @@ func (c *ConstructionService) ConstructionPayloads(
 	}
 
 	// Get origin and delegator addresses
-	originAddr, err := c.bytesHandler.ComputeAddress(req.PublicKeys[0])
+	originAddr, err := meshcrypto.ComputeAddress(req.PublicKeys[0])
 	if err != nil {
 		return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInvalidPublicKeyFormat, map[string]any{
 			"error": err.Error(),
 		})
 	}
-	originBytes, err := c.bytesHandler.DecodeHexStringWithPrefix(originAddr)
+	originBytes, err := meshcrypto.DecodeHexStringWithPrefix(originAddr)
 	if err != nil {
 		return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInvalidPublicKeyFormat, map[string]any{
 			"error":      err.Error(),
@@ -296,13 +294,13 @@ func (c *ConstructionService) ConstructionPayloads(
 
 	var delegatorBytes []byte
 	if hasFeeDelegation {
-		delegatorAddr, err := c.bytesHandler.ComputeAddress(req.PublicKeys[1])
+		delegatorAddr, err := meshcrypto.ComputeAddress(req.PublicKeys[1])
 		if err != nil {
 			return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInvalidPublicKeyFormat, map[string]any{
 				"error": err.Error(),
 			})
 		}
-		delegatorBytes, err = c.bytesHandler.DecodeHexStringWithPrefix(delegatorAddr)
+		delegatorBytes, err = meshcrypto.DecodeHexStringWithPrefix(delegatorAddr)
 		if err != nil {
 			return nil, meshcommon.GetErrorWithMetadata(meshcommon.ErrInvalidPublicKeyFormat, map[string]any{
 				"error":         err.Error(),
@@ -334,7 +332,7 @@ func (c *ConstructionService) ConstructionParse(
 	ctx context.Context,
 	req *types.ConstructionParseRequest,
 ) (*types.ConstructionParseResponse, *types.Error) {
-	txBytes, err := c.bytesHandler.DecodeHexStringWithPrefix(req.Transaction)
+	txBytes, err := meshcrypto.DecodeHexStringWithPrefix(req.Transaction)
 	if err != nil {
 		return nil, meshcommon.GetError(meshcommon.ErrInvalidTransactionHex)
 	}
@@ -441,7 +439,7 @@ func (c *ConstructionService) ConstructionCombine(
 	ctx context.Context,
 	req *types.ConstructionCombineRequest,
 ) (*types.ConstructionCombineResponse, *types.Error) {
-	txBytes, err := c.bytesHandler.DecodeHexStringWithPrefix(req.UnsignedTransaction)
+	txBytes, err := meshcrypto.DecodeHexStringWithPrefix(req.UnsignedTransaction)
 	if err != nil {
 		return nil, meshcommon.GetError(meshcommon.ErrInvalidUnsignedTransactionParameter)
 	}
@@ -486,7 +484,7 @@ func (c *ConstructionService) ConstructionHash(
 	ctx context.Context,
 	req *types.ConstructionHashRequest,
 ) (*types.TransactionIdentifierResponse, *types.Error) {
-	txBytes, err := c.bytesHandler.DecodeHexStringWithPrefix(req.SignedTransaction)
+	txBytes, err := meshcrypto.DecodeHexStringWithPrefix(req.SignedTransaction)
 	if err != nil {
 		return nil, meshcommon.GetError(meshcommon.ErrInvalidTransactionHex)
 	}
@@ -508,7 +506,7 @@ func (c *ConstructionService) ConstructionSubmit(
 	ctx context.Context,
 	req *types.ConstructionSubmitRequest,
 ) (*types.TransactionIdentifierResponse, *types.Error) {
-	txBytes, err := c.bytesHandler.DecodeHexStringWithPrefix(req.SignedTransaction)
+	txBytes, err := meshcrypto.DecodeHexStringWithPrefix(req.SignedTransaction)
 	if err != nil {
 		return nil, meshcommon.GetError(meshcommon.ErrInvalidTransactionHex)
 	}
@@ -656,7 +654,7 @@ func (c *ConstructionService) createSigningPayloads(vechainTx *tx.Transaction, r
 
 // createOriginPayload creates the origin signing payload
 func (c *ConstructionService) createOriginPayload(vechainTx *tx.Transaction, publicKey *types.PublicKey) (*types.SigningPayload, error) {
-	originAddress, err := c.bytesHandler.ComputeAddress(publicKey)
+	originAddress, err := meshcrypto.ComputeAddress(publicKey)
 	if err != nil {
 		return nil, fmt.Errorf("invalid origin public key: %w", err)
 	}
@@ -673,13 +671,13 @@ func (c *ConstructionService) createOriginPayload(vechainTx *tx.Transaction, pub
 
 // createDelegatorPayload creates the delegator signing payload
 func (c *ConstructionService) createDelegatorPayload(vechainTx *tx.Transaction, publicKeys []*types.PublicKey) (*types.SigningPayload, error) {
-	delegatorAddress, err := c.bytesHandler.ComputeAddress(publicKeys[1])
+	delegatorAddress, err := meshcrypto.ComputeAddress(publicKeys[1])
 	if err != nil {
 		return nil, fmt.Errorf("invalid delegator public key: %w", err)
 	}
 
 	// Create hash for delegator signing
-	originAddress, err := c.bytesHandler.ComputeAddress(publicKeys[0])
+	originAddress, err := meshcrypto.ComputeAddress(publicKeys[0])
 	if err != nil {
 		return nil, fmt.Errorf("invalid origin public key: %w", err)
 	}

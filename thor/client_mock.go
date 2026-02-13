@@ -17,23 +17,24 @@ import (
 // MockVeChainClient is a mock client for tests that simulates VeChain responses
 type MockVeChainClient struct {
 	// Mock configuration
-	MockBestBlock      *api.JSONExpandedBlock
-	MockBlock          *api.JSONExpandedBlock
-	MockAccount        *api.Account
-	MockChainID        int
-	MockGasPrice       *DynamicGasPrice
-	MockSyncProgress   float64
-	MockPeers          []Peer
-	MockMempoolTxs     []*thor.Bytes32
-	MockMempoolTx      *transactions.Transaction
-	MockMempoolStatus  *api.Status
-	MockCallResult     string
-	MockCallResults    []string
-	MockCallIndex      int
-	MockBlockByNumber  *api.JSONExpandedBlock
-	MockTransaction    *transactions.Transaction
-	MockReceipt        *api.Receipt
-	MockInspectClauses []*api.CallResult
+	MockBestBlock          *api.JSONExpandedBlock
+	MockBlock              *api.JSONExpandedBlock
+	MockAccount            *api.Account
+	MockChainID            int
+	MockGasPrice           *DynamicGasPrice
+	MockSyncProgress       float64
+	MockPeers              []Peer
+	MockMempoolTxs         []*thor.Bytes32
+	MockMempoolTx          *transactions.Transaction
+	MockMempoolStatus      *api.Status
+	MockCallResult         string
+	MockCallResults        []string
+	MockCallRevisionResult map[string]string
+	MockCallIndex          int
+	MockBlockByNumber      *api.JSONExpandedBlock
+	MockTransaction        *transactions.Transaction
+	MockReceipt            *api.Receipt
+	MockInspectClauses     []*api.CallResult
 
 	// Simulated errors
 	MockError        error
@@ -377,6 +378,13 @@ func (m *MockVeChainClient) CallContract(contractAddress string, value *ethmath.
 		return result, nil
 	}
 
+	// If MockCallRevisionResult is set, check for revision-specific result
+	if m.MockCallRevisionResult != nil {
+		if result, exists := m.MockCallRevisionResult[revision]; exists {
+			return result, nil
+		}
+	}
+
 	// Fallback to single MockCallResult
 	return m.MockCallResult, nil
 }
@@ -421,6 +429,13 @@ func (m *MockVeChainClient) SetMockCallResult(result string) {
 func (m *MockVeChainClient) SetMockCallResults(results []string) {
 	m.MockCallResults = results
 	m.MockCallIndex = 0
+}
+
+func (m *MockVeChainClient) ResetMockCallResultWithRevision(result string, revision string) {
+	if m.MockCallRevisionResult == nil {
+		m.MockCallRevisionResult = make(map[string]string)
+	}
+	m.MockCallRevisionResult[revision] = result
 }
 
 // SetBlockByNumber configures the simulated block by number

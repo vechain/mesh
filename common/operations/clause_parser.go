@@ -9,8 +9,8 @@ import (
 	"github.com/coinbase/rosetta-sdk-go/types"
 	"github.com/ethereum/go-ethereum/common/math"
 	meshcommon "github.com/vechain/mesh/common"
+	"github.com/vechain/mesh/common/contracts/vip180"
 	meshcrypto "github.com/vechain/mesh/common/crypto"
-	"github.com/vechain/mesh/common/vip180"
 	meshthor "github.com/vechain/mesh/thor"
 	"github.com/vechain/thor/v2/api"
 	"github.com/vechain/thor/v2/thor"
@@ -45,11 +45,10 @@ type ClauseParser struct {
 	vechainClient       meshthor.VeChainClientInterface
 	operationsExtractor *OperationsExtractor
 	vip180Encoder       *vip180.VIP180Encoder
-	bytesHandler        *meshcrypto.BytesHandler
 }
 
 func NewClauseParser(vechainClient meshthor.VeChainClientInterface, operationsExtractor *OperationsExtractor) *ClauseParser {
-	return &ClauseParser{vechainClient: vechainClient, operationsExtractor: operationsExtractor, vip180Encoder: vip180.NewVIP180Encoder(), bytesHandler: meshcrypto.NewBytesHandler()}
+	return &ClauseParser{vechainClient: vechainClient, operationsExtractor: operationsExtractor, vip180Encoder: vip180.NewVIP180Encoder()}
 }
 
 // ParseTransactionOperationsFromClauseData parses operations from clause data with client for contract calls
@@ -302,7 +301,7 @@ func (e *ClauseParser) ParseClausesFromOptions(clausesRaw any) ([]*tx.Clause, er
 		var data []byte
 		if dataStr, ok := clauseMap["data"].(string); ok && dataStr != "" && dataStr != "0x" {
 			var err error
-			data, err = e.bytesHandler.DecodeHexStringWithPrefix(dataStr)
+			data, err = meshcrypto.DecodeHexStringWithPrefix(dataStr)
 			if err != nil {
 				return nil, fmt.Errorf("invalid 'data' hex string at index %d: %w", i, err)
 			}

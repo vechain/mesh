@@ -16,6 +16,10 @@ import (
 	"github.com/vechain/thor/v2/tx"
 )
 
+const (
+	UnvaliabelURL = "http://localhost:10000"
+)
+
 func TestNewVeChainClient(t *testing.T) {
 	baseURL := "http://localhost:8669"
 	client := NewVeChainClient(baseURL)
@@ -26,7 +30,7 @@ func TestNewVeChainClient(t *testing.T) {
 }
 
 func TestVeChainClient_GetBestBlock(t *testing.T) {
-	client := NewVeChainClient("http://localhost:8669")
+	client := NewVeChainClient(UnvaliabelURL)
 
 	// This will fail because we don't have a real Thor node running
 	// but we can test that the method exists and handles errors properly
@@ -69,7 +73,7 @@ func TestVeChainClient_GetDynamicGasPrice(t *testing.T) {
 	}
 
 	// Test with real client (will fail)
-	client := NewVeChainClient("http://localhost:8669")
+	client := NewVeChainClient(UnvaliabelURL)
 	_, err = client.GetDynamicGasPrice()
 	if err == nil {
 		t.Errorf("GetDynamicGasPrice() should return error when no Thor node is available")
@@ -88,7 +92,7 @@ func TestVeChainClient_GetSyncProgress(t *testing.T) {
 	}
 
 	// Test with real client (will fail)
-	client := NewVeChainClient("http://localhost:8669")
+	client := NewVeChainClient(UnvaliabelURL)
 	_, err = client.GetSyncProgress()
 	if err == nil {
 		t.Errorf("GetSyncProgress() should return error when no Thor node is available")

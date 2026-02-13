@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	meshcommon "github.com/vechain/mesh/common"
-	"github.com/vechain/mesh/common/vip180/contracts"
+	"github.com/vechain/mesh/common/contracts"
 	meshtests "github.com/vechain/mesh/tests"
 )
 

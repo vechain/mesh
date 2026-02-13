@@ -6,7 +6,6 @@ import (
 	"math/big"
 	"testing"
 
-	meshcommon "github.com/vechain/mesh/common"
 	meshtests "github.com/vechain/mesh/tests"
 	meshthor "github.com/vechain/mesh/thor"
 )
@@ -90,7 +89,8 @@ func TestVIP180Contract_BalanceOf(t *testing.T) {
 	contract, _ := NewVIP180Contract("0x1234567890123456789012345678901234567890", mockClient)
 
 	// Test successful balance call - properly encoded uint256 (32 bytes)
-	mockClient.SetMockCallResult("0x0000000000000000000000000000000000000000000000000de0b6b3a7640000")
+	mockClient.ResetMockCallResultWithRevision("0x0000000000000000000000000000000000000000000000000de0b6b3a7640000", "")
+	mockClient.ResetMockCallResultWithRevision("0x00000000000000000000000000000000000000000000000029a2241af62c0000", "10000")
 
 	balance, err := contract.BalanceOf(meshtests.FirstSoloAddress, "")
 	if err != nil {
@@ -98,6 +98,16 @@ func TestVIP180Contract_BalanceOf(t *testing.T) {
 	}
 
 	expected := "1000000000000000000"
+	if balance.String() != expected {
+		t.Errorf("BalanceOf() = %v, want %v", balance.String(), expected)
+	}
+
+	balance, err = contract.BalanceOf(meshtests.FirstSoloAddress, "10000")
+	if err != nil {
+		t.Errorf("BalanceOf() error = %v, want nil", err)
+	}
+
+	expected = "3000000000000000000"
 	if balance.String() != expected {
 		t.Errorf("BalanceOf() = %v, want %v", balance.String(), expected)
 	}
@@ -175,90 +185,6 @@ func TestVIP180Contract_TotalSupply_Error(t *testing.T) {
 	if err == nil {
 		t.Errorf("TotalSupply() error = nil, want error")
 	}
-}
-
-func TestVIP180Contract_callStringMethod(t *testing.T) {
-	mockClient := meshthor.NewMockVeChainClient()
-	contract, _ := NewVIP180Contract(meshcommon.VTHOContractAddress, mockClient)
-
-	t.Run("Successful call", func(t *testing.T) {
-		// Set up mock response for string method
-		mockClient.SetMockCallResult("0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045445535400000000000000000000000000000000000000000000000000000000")
-
-		result, err := contract.callStringMethod("symbol", "")
-		if err != nil {
-			t.Errorf("callStringMethod() error = %v, want nil", err)
-		}
-		if result != "TEST" {
-			t.Errorf("callStringMethod() result = %v, want TEST", result)
-		}
-	})
-
-	t.Run("Error case", func(t *testing.T) {
-		// Set up mock error
-		mockClient.SetMockError(fmt.Errorf("contract call failed"))
-
-		_, err := contract.callStringMethod("symbol", "")
-		if err == nil {
-			t.Errorf("callStringMethod() error = nil, want error")
-		}
-	})
-}
-
-func TestVIP180Contract_callInt32Method(t *testing.T) {
-	mockClient := meshthor.NewMockVeChainClient()
-	contract, _ := NewVIP180Contract(meshcommon.VTHOContractAddress, mockClient)
-
-	t.Run("Successful call", func(t *testing.T) {
-		// Set up mock response for uint8 method
-		mockClient.SetMockCallResult("0x0000000000000000000000000000000000000000000000000000000000000012")
-
-		result, err := contract.callInt32Method("decimals", "")
-		if err != nil {
-			t.Errorf("callInt32Method() error = %v, want nil", err)
-		}
-		if result != 18 {
-			t.Errorf("callInt32Method() result = %v, want 18", result)
-		}
-	})
-
-	t.Run("Error case", func(t *testing.T) {
-		// Set up mock error
-		mockClient.SetMockError(fmt.Errorf("contract call failed"))
-
-		_, err := contract.callInt32Method("decimals", "")
-		if err == nil {
-			t.Errorf("callInt32Method() error = nil, want error")
-		}
-	})
-}
-
-func TestVIP180Contract_callBigIntMethod(t *testing.T) {
-	mockClient := meshthor.NewMockVeChainClient()
-	contract, _ := NewVIP180Contract(meshcommon.VTHOContractAddress, mockClient)
-
-	t.Run("Successful call", func(t *testing.T) {
-		// Set up mock response for uint256 method
-		mockClient.SetMockCallResult("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
-
-		result, err := contract.callBigIntMethod("totalSupply", "")
-		if err != nil {
-			t.Errorf("callBigIntMethod() error = %v, want nil", err)
-		}
-		if result == nil {
-			t.Errorf("callBigIntMethod() result = nil, want non-nil")
-		}
-	})
-
-	t.Run("Error case", func(t *testing.T) {
-		// Set up mock error
-		mockClient.SetMockError(fmt.Errorf("contract call failed"))
-
-		_, err := contract.callBigIntMethod("totalSupply", "")
-		if err == nil {
-			t.Errorf("callBigIntMethod() error = nil, want error")
-		}
-	})
 }
 
 // Test decode error cases

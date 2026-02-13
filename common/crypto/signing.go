@@ -12,26 +12,23 @@ import (
 
 type SigningHandler struct {
 	privateKeyBytes []byte
-	bytesHandler    *BytesHandler
 }
 
 func NewSigningHandler(privateKeyHex string) *SigningHandler {
-	bytesHandler := NewBytesHandler()
-	privateKeyBytes, err := bytesHandler.DecodeHexStringWithPrefix(privateKeyHex)
+	privateKeyBytes, err := DecodeHexStringWithPrefix(privateKeyHex)
 	if err != nil {
 		panic(fmt.Errorf("error decoding private key: %v", err))
 	}
 
 	return &SigningHandler{
 		privateKeyBytes: privateKeyBytes,
-		bytesHandler:    bytesHandler,
 	}
 }
 
 // SignPayload signs a payload using secp256k1 and returns the signature in hex format
 // This function is used by both the sign_payload script and e2e tests
 func (h *SigningHandler) SignPayload(payloadHex string) (string, error) {
-	payloadBytes, err := h.bytesHandler.DecodeHexStringWithPrefix(payloadHex)
+	payloadBytes, err := DecodeHexStringWithPrefix(payloadHex)
 	if err != nil {
 		return "", fmt.Errorf("error decoding payload: %v", err)
 	}

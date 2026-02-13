@@ -7,7 +7,7 @@ import (
 
 	"github.com/coinbase/rosetta-sdk-go/types"
 	meshcommon "github.com/vechain/mesh/common"
-	"github.com/vechain/mesh/common/vip180"
+	"github.com/vechain/mesh/common/contracts/vip180"
 	"github.com/vechain/mesh/thor"
 )
 
@@ -86,7 +86,7 @@ func (e *OperationsExtractor) GetTokenCurrencyFromContractAddress(contractAddres
 
 	return &types.Currency{
 		Symbol:   symbol,
-		Decimals: decimals,
+		Decimals: int32(decimals),
 		Metadata: map[string]any{
 			"contractAddress": strings.ToLower(contractAddress),
 		},
