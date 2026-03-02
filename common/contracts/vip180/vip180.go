@@ -54,8 +54,8 @@ func (c *VIP180Contract) Decimals() (uint8, error) {
 	return *result, nil
 }
 
-func (c *VIP180Contract) TotalSupply() (*big.Int, error) {
-	result, err := contracts.CallContractMethod[big.Int](c.client, *c.abi, c.address, "", "totalSupply")
+func (c *VIP180Contract) TotalSupply(revision string) (*big.Int, error) {
+	result, err := contracts.CallContractMethod[big.Int](c.client, *c.abi, c.address, revision, "totalSupply")
 	if err != nil {
 		return nil, fmt.Errorf("failed to call totalSupply: %w", err)
 	}

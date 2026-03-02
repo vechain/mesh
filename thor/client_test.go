@@ -41,7 +41,7 @@ func TestVeChainClient_GetBestBlock(t *testing.T) {
 }
 
 func TestVeChainClient_GetBlockByNumber(t *testing.T) {
-	client := NewVeChainClient("http://localhost:8669")
+	client := NewVeChainClient(UnvaliabelURL)
 
 	// Test with a valid block number
 	_, err := client.GetBlockByNumber(100)
@@ -270,7 +270,7 @@ func TestMockVeChainClient_SetMockAccount(t *testing.T) {
 		Balance: &balance,
 		Energy:  &energy,
 	}
-	mockClient.SetMockAccount(mockAccount)
+	mockClient.SetMockAccount("", "", mockAccount)
 
 	// Test that account is returned
 	account, err := mockClient.GetAccount(meshtests.FirstSoloAddress)

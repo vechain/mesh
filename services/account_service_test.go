@@ -190,7 +190,9 @@ func TestAccountService_AccountBalance_WithCurrenciesAndBlocks(t *testing.T) {
 		{
 			name: "VTHO currency",
 			currencies: []*types.Currency{
-				{Symbol: "VTHO", Decimals: 18},
+				{Symbol: "VTHO", Decimals: 18, Metadata: map[string]any{
+					"contractAddress": meshcommon.VTHOContractAddress,
+				}},
 			},
 			blockIdentifier: nil,
 		},
@@ -198,7 +200,9 @@ func TestAccountService_AccountBalance_WithCurrenciesAndBlocks(t *testing.T) {
 			name: "both VET and VTHO currencies",
 			currencies: []*types.Currency{
 				{Symbol: "VET", Decimals: 18},
-				{Symbol: "VTHO", Decimals: 18},
+				{Symbol: "VTHO", Decimals: 18, Metadata: map[string]any{
+					"contractAddress": meshcommon.VTHOContractAddress,
+				}},
 			},
 			blockIdentifier: nil,
 		},
@@ -310,7 +314,7 @@ func TestAccountService_getVETBalance(t *testing.T) {
 			Balance: &balance,
 			Energy:  &energy,
 		}
-		mockClient.SetMockAccount(mockAccount)
+		mockClient.SetMockAccount(meshtests.FirstSoloAddress, "best", mockAccount)
 
 		// Test getting VET balance
 		amount, err := service.getVETBalance(meshtests.FirstSoloAddress, "best")
@@ -425,7 +429,7 @@ func TestAccountService_AccountBalance_ErrorCases(t *testing.T) {
 					Balance: &balance,
 					Energy:  &energy,
 				}
-				m.SetMockAccount(mockAccount)
+				m.SetMockAccount(meshtests.FirstSoloAddress, "", mockAccount)
 				// Set up mock to return error when getting block
 				m.SetMockBlockError(fmt.Errorf("block not found"))
 			},

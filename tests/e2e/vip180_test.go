@@ -99,7 +99,7 @@ func validateContractDeployment(client *meshthor.VeChainClient, config *VIP180Te
 	}
 
 	// Test calling another view function (totalSupply)
-	totalSupply, err := vip180Contract.TotalSupply()
+	totalSupply, err := vip180Contract.TotalSupply("")
 	if err != nil {
 		return fmt.Errorf("failed to call totalSupply() function: %v", err)
 	}

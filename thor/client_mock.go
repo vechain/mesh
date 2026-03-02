@@ -17,9 +17,10 @@ import (
 // MockVeChainClient is a mock client for tests that simulates VeChain responses
 type MockVeChainClient struct {
 	// Mock configuration
-	MockBestBlock          *api.JSONExpandedBlock
-	MockBlock              *api.JSONExpandedBlock
-	MockAccount            *api.Account
+	MockBestBlock *api.JSONExpandedBlock
+	MockBlock     *api.JSONExpandedBlock
+	// MockAccount            *api.Account
+	MockAccountAtRevision  map[string]map[string]*api.Account
 	MockChainID            int
 	MockGasPrice           *DynamicGasPrice
 	MockSyncProgress       float64
@@ -30,6 +31,7 @@ type MockVeChainClient struct {
 	MockCallResult         string
 	MockCallResults        []string
 	MockCallRevisionResult map[string]string
+	MockCallResultsByCall  map[string]map[string]map[string]string
 	MockCallIndex          int
 	MockBlockByNumber      *api.JSONExpandedBlock
 	MockTransaction        *transactions.Transaction
@@ -177,18 +179,37 @@ func NewMockVeChainClient() *MockVeChainClient {
 				},
 			},
 		},
-		MockAccount: &api.Account{
-			Balance: func() *math.HexOrDecimal256 {
-				val, _ := new(big.Int).SetString("1000000000000000000000", 10)
-				hexVal := math.HexOrDecimal256(*val)
-				return &hexVal
-			}(), // 1000 VET
-			Energy: func() *math.HexOrDecimal256 {
-				val, _ := new(big.Int).SetString("500000000000000000000", 10)
-				hexVal := math.HexOrDecimal256(*val)
-				return &hexVal
-			}(), // 500 VTHO
-			HasCode: false,
+		MockAccountAtRevision: map[string]map[string]*api.Account{
+			"": {
+				"": {
+					Balance: func() *math.HexOrDecimal256 {
+						val, _ := new(big.Int).SetString("1000000000000000000000", 10)
+						hexVal := math.HexOrDecimal256(*val)
+						return &hexVal
+					}(), // 1000 VET
+					Energy: func() *math.HexOrDecimal256 {
+						val, _ := new(big.Int).SetString("500000000000000000000", 10)
+						hexVal := math.HexOrDecimal256(*val)
+						return &hexVal
+					}(), // 500 VTHO
+					HasCode: false,
+				},
+			},
+			meshtests.FirstSoloAddress: {
+				"": {
+					Balance: func() *math.HexOrDecimal256 {
+						val, _ := new(big.Int).SetString("1000000000000000000000", 10)
+						hexVal := math.HexOrDecimal256(*val)
+						return &hexVal
+					}(), // 1000 VET
+					Energy: func() *math.HexOrDecimal256 {
+						val, _ := new(big.Int).SetString("500000000000000000000", 10)
+						hexVal := math.HexOrDecimal256(*val)
+						return &hexVal
+					}(), // 500 VTHO
+					HasCode: false,
+				},
+			},
 		},
 		MockChainID: 1,
 		MockGasPrice: &DynamicGasPrice{
@@ -253,7 +274,7 @@ func NewMockVeChainClient() *MockVeChainClient {
 		MockMempoolStatus: &api.Status{
 			Amount: 100,
 		},
-		MockCallResult: "0x0000000000000000000000000000000000000000000000000000000000000001",
+		MockCallResult: "0x0000000000000000000000000000000000000000000000000000000000000000",
 	}
 }
 
@@ -293,7 +314,10 @@ func (m *MockVeChainClient) GetAccount(address string) (*api.Account, error) {
 	if m.MockError != nil {
 		return nil, m.MockError
 	}
-	return m.MockAccount, nil
+	if address == "" {
+		return m.MockAccountAtRevision[""][""], nil
+	}
+	return m.MockAccountAtRevision[address][""], nil
 }
 
 func (m *MockVeChainClient) GetAccountAtRevision(address string, revision string) (*api.Account, error) {
@@ -303,7 +327,10 @@ func (m *MockVeChainClient) GetAccountAtRevision(address string, revision string
 	if m.MockError != nil {
 		return nil, m.MockError
 	}
-	return m.MockAccount, nil
+	if address == "" {
+		return m.MockAccountAtRevision[""][""], nil
+	}
+	return m.MockAccountAtRevision[address][""], nil
 }
 
 func (m *MockVeChainClient) GetChainID() (int, error) {
@@ -368,6 +395,23 @@ func (m *MockVeChainClient) CallContract(contractAddress string, value *ethmath.
 		return "", m.MockError
 	}
 
+	if m.MockCallResultsByCall != nil {
+		if callsForAddress, exists := m.MockCallResultsByCall[contractAddress]; exists {
+			if callsForRevision, revisionExists := callsForAddress[revision]; revisionExists {
+				if result, callExists := callsForRevision[callData]; callExists {
+					return result, nil
+				}
+			}
+		}
+	}
+
+	// If MockCallRevisionResult is set, check for revision-specific result
+	if m.MockCallRevisionResult != nil {
+		if result, exists := m.MockCallRevisionResult[revision]; exists {
+			return result, nil
+		}
+	}
+
 	// If MockCallResults is set, use it for multiple responses
 	if len(m.MockCallResults) > 0 {
 		if m.MockCallIndex >= len(m.MockCallResults) {
@@ -376,13 +420,6 @@ func (m *MockVeChainClient) CallContract(contractAddress string, value *ethmath.
 		result := m.MockCallResults[m.MockCallIndex]
 		m.MockCallIndex++
 		return result, nil
-	}
-
-	// If MockCallRevisionResult is set, check for revision-specific result
-	if m.MockCallRevisionResult != nil {
-		if result, exists := m.MockCallRevisionResult[revision]; exists {
-			return result, nil
-		}
 	}
 
 	// Fallback to single MockCallResult
@@ -407,8 +444,14 @@ func (m *MockVeChainClient) SetMockAccountError(err error) {
 }
 
 // SetMockAccount configures the simulated account
-func (m *MockVeChainClient) SetMockAccount(account *api.Account) {
-	m.MockAccount = account
+func (m *MockVeChainClient) SetMockAccount(address string, revision string, account *api.Account) {
+	if m.MockAccountAtRevision == nil {
+		m.MockAccountAtRevision = make(map[string]map[string]*api.Account)
+	}
+	if _, exists := m.MockAccountAtRevision[address]; !exists {
+		m.MockAccountAtRevision[address] = make(map[string]*api.Account)
+	}
+	m.MockAccountAtRevision[address][revision] = account
 }
 
 // SetMockBlock configures the simulated block
@@ -431,11 +474,24 @@ func (m *MockVeChainClient) SetMockCallResults(results []string) {
 	m.MockCallIndex = 0
 }
 
-func (m *MockVeChainClient) ResetMockCallResultWithRevision(result string, revision string) {
+func (m *MockVeChainClient) SetMockCallResultWithRevision(result string, revision string) {
 	if m.MockCallRevisionResult == nil {
 		m.MockCallRevisionResult = make(map[string]string)
 	}
 	m.MockCallRevisionResult[revision] = result
+}
+
+func (m *MockVeChainClient) SetMockCallResultWithCall(toAddress string, revision string, callData string, result string) {
+	if m.MockCallResultsByCall == nil {
+		m.MockCallResultsByCall = make(map[string]map[string]map[string]string)
+	}
+	if _, exists := m.MockCallResultsByCall[toAddress]; !exists {
+		m.MockCallResultsByCall[toAddress] = make(map[string]map[string]string)
+	}
+	if _, exists := m.MockCallResultsByCall[toAddress][revision]; !exists {
+		m.MockCallResultsByCall[toAddress][revision] = make(map[string]string)
+	}
+	m.MockCallResultsByCall[toAddress][revision][callData] = result
 }
 
 // SetBlockByNumber configures the simulated block by number

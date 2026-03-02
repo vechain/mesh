@@ -1,6 +1,8 @@
 package common
 
-import "github.com/coinbase/rosetta-sdk-go/types"
+import (
+	"github.com/coinbase/rosetta-sdk-go/types"
+)
 
 // Networks
 const (
@@ -81,7 +83,17 @@ const (
 )
 
 const (
-	VTHOContractAddress = "0x0000000000000000000000000000456e65726779"
+	VTHOContractAddress  = "0x0000000000000000000000000000456e65726779"
+	BuildinParamsAddress = "0x0000000000000000000000000000506172616d73"
+	KeyDelegatorContract = "delegator-contract-address"
+)
+
+// BalanceType
+const (
+	BalanceTypeSpendable = "spendable"
+	BalanceTypeStaked    = "staked"
+	BalanceTypeClaimable = "claimable"
+	BalanceTypeLocked    = "locked"
 )
 
 var (
